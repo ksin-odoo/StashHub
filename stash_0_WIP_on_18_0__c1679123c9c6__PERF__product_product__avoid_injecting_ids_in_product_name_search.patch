@@ -1,0 +1,38 @@
+diff --git a/addons/web/static/src/views/list/list_controller.js b/addons/web/static/src/views/list/list_controller.js
+index b421a83649fe..bff5c7f13044 100644
+--- a/addons/web/static/src/views/list/list_controller.js
++++ b/addons/web/static/src/views/list/list_controller.js
+@@ -84,7 +84,32 @@ export class ListController extends Component {
+             this.activeActions.edit && this.props.editable ? this.archInfo.editable : false;
+         this.onOpenFormView = this.openRecord.bind(this);
+         this.hasOpenFormViewButton = this.editable ? this.archInfo.openFormView : false;
+-        this.model = useState(useModelWithSampleData(this.props.Model, this.modelParams));
++
++        const { Model } = this.props;
++
++        class ListSampleModel extends Model {
++            setup() {
++                super.setup(...arguments);
++                this.initialSampleGroups = undefined;
++            }
++
++            async load() {
++                if (this.orm.isSample && this.initialSampleGroups) {
++                    this.orm.setGroups(this.initialSampleGroups);
++                }
++                return super.load(...arguments);
++            }
++
++            async _webReadGroup() {
++                const result = await super._webReadGroup(...arguments);
++                if (!this.initialSampleGroups) {
++                    this.initialSampleGroups = JSON.parse(JSON.stringify(result.groups));
++                }
++                return result;
++            }
++        }
++
++        this.model = useState(useModelWithSampleData(ListSampleModel, this.modelParams));
+ 
+         // In multi edition, we save or notify invalidity directly when a field is updated, which
+         // occurs on the change event for input fields. But we don't want to do it when clicking on

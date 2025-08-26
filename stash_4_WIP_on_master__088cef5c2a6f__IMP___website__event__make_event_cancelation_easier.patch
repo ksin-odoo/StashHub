@@ -1,0 +1,26 @@
+diff --git a/addons/web/static/src/model/relational_model/relational_model.js b/addons/web/static/src/model/relational_model/relational_model.js
+index 40d6e4e9d70f..40de93f6860d 100644
+--- a/addons/web/static/src/model/relational_model/relational_model.js
++++ b/addons/web/static/src/model/relational_model/relational_model.js
+@@ -557,7 +557,9 @@ export class RelationalModel extends Model {
+                 groupConfig.list.context = context;
+                 groupConfig.context = context;
+                 if (nextLevelGroupBy.length) {
+-                    if (!groupConfig.isFolded) {
++                    // Check current groupData for folded state rather than cached config
++                    const currentlyFolded = !Object.hasOwn(groupData, "__groups");
++                    if (!currentlyFolded) {
+                         const { groups, length } = groupData.__groups;
+                         group.groups = await extractGroups(groupConfig.list, groups);
+                         group.length = length;
+@@ -565,7 +567,9 @@ export class RelationalModel extends Model {
+                         group.groups = [];
+                     }
+                 } else {
+-                    if (!groupConfig.isFolded) {
++                    // Check current groupData for folded state rather than cached config
++                    const currentlyFolded = !Object.hasOwn(groupData, "__records");
++                    if (!currentlyFolded) {
+                         group.records = groupData.__records;
+                         group.length = groupData.__count;
+                     } else {

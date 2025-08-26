@@ -1,0 +1,52 @@
+diff --git a/addons/web/static/src/views/list/list_controller.js b/addons/web/static/src/views/list/list_controller.js
+index 7aad74482946..bc6b78be1fea 100644
+--- a/addons/web/static/src/views/list/list_controller.js
++++ b/addons/web/static/src/views/list/list_controller.js
+@@ -71,6 +71,29 @@ export class ListController extends Component {
+         this.actionService = useService("action");
+         this.dialogService = useService("dialog");
+         this.rootRef = useRef("root");
++        const { Model } = this.props;
++
++        class ListSampleModel extends Model {
++            setup() {
++                super.setup(...arguments);
++                this.initialSampleGroups = undefined;
++            }
++
++            async load() {
++                if (this.orm.isSample && this.initialSampleGroups) {
++                    this.orm.setGroups(this.initialSampleGroups);
++                }
++                return super.load(...arguments);
++            }
++
++            async _webReadGroup() {
++                const result = await super._webReadGroup(...arguments);
++                if (!this.initialSampleGroups) {
++                    this.initialSampleGroups = JSON.parse(JSON.stringify(result.groups));
++                }
++                return result;
++            }
++        }
+ 
+         this.archInfo = this.props.archInfo;
+         this.activeActions = this.archInfo.activeActions;
+@@ -78,7 +101,7 @@ export class ListController extends Component {
+         this.editable = (!this.props.readonly && this.archInfo.editable) || false;
+         this.hasOpenFormViewButton = this.editable ? this.archInfo.openFormView : false;
+         this.model = useState(
+-            useModelWithSampleData(this.props.Model, this.modelParams, this.modelOptions)
++            useModelWithSampleData(ListSampleModel, this.modelParams, this.modelOptions)
+         );
+ 
+         // In multi edition, we save or notify invalidity directly when a field is updated, which
+@@ -210,7 +233,7 @@ export class ListController extends Component {
+             resModel: this.props.resModel,
+             fields,
+             activeFields,
+-            openGroupsByDefault: rawExpand ? evaluateExpr(rawExpand, this.props.context) : false,
++            openGroupsByDefault: rawExpand ? evaluateExpr(rawExpand, this.props.context) : true,
+         };
+ 
+         return {

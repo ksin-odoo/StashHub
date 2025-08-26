@@ -1,0 +1,24 @@
+diff --git a/addons/web/static/src/model/relational_model/relational_model.js b/addons/web/static/src/model/relational_model/relational_model.js
+index 40d6e4e9d70f..bf976ed16fa0 100644
+--- a/addons/web/static/src/model/relational_model/relational_model.js
++++ b/addons/web/static/src/model/relational_model/relational_model.js
+@@ -558,7 +558,7 @@ export class RelationalModel extends Model {
+                 groupConfig.context = context;
+                 if (nextLevelGroupBy.length) {
+                     if (!groupConfig.isFolded) {
+-                        const { groups, length } = groupData.__groups;
++                        const { groups = [], length = 0 } = groupData.__groups || {};
+                         group.groups = await extractGroups(groupConfig.list, groups);
+                         group.length = length;
+                     } else {
+@@ -566,8 +566,8 @@ export class RelationalModel extends Model {
+                     }
+                 } else {
+                     if (!groupConfig.isFolded) {
+-                        group.records = groupData.__records;
+-                        group.length = groupData.__count;
++                        group.records = groupData.__records || [];
++                        group.length = groupData.__count || 0;
+                     } else {
+                         group.records = [];
+                     }

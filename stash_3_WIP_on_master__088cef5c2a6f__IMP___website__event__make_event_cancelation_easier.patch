@@ -1,0 +1,20 @@
+diff --git a/addons/web/static/src/model/relational_model/dynamic_record_list.js b/addons/web/static/src/model/relational_model/dynamic_record_list.js
+index 8ce7dc0b2537..3d3152861c81 100644
+--- a/addons/web/static/src/model/relational_model/dynamic_record_list.js
++++ b/addons/web/static/src/model/relational_model/dynamic_record_list.js
+@@ -18,7 +18,7 @@ export class DynamicRecordList extends DynamicList {
+ 
+     _setData(data) {
+         /** @type {RelationalRecord[]} */
+-        this.records = data.records.map((r) => this._createRecordDatapoint(r));
++        this.records = (data.records || []).map((r) => this._createRecordDatapoint(r));
+         this._updateCount(data);
+         this._selectDomain(this.isDomainSelected);
+     }
+@@ -178,4 +178,4 @@ export class DynamicRecordList extends DynamicList {
+             this.count = length;
+         }
+     }
+-}
++}
+\ No newline at end of file

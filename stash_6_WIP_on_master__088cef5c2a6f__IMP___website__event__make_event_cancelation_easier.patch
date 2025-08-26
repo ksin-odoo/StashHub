@@ -1,0 +1,37 @@
+diff --git a/addons/web/static/src/model/relational_model/dynamic_group_list.js b/addons/web/static/src/model/relational_model/dynamic_group_list.js
+index cc67ee892bb8..6859e09e4201 100644
+--- a/addons/web/static/src/model/relational_model/dynamic_group_list.js
++++ b/addons/web/static/src/model/relational_model/dynamic_group_list.js
+@@ -29,8 +29,8 @@ export class DynamicGroupList extends DynamicList {
+      */
+     _setData(data) {
+         /** @type {import("./group").Group[]} */
+-        this.groups = data.groups.map((g) => this._createGroupDatapoint(g));
+-        this.count = data.length;
++        this.groups = (data.groups || []).map((g) => this._createGroupDatapoint(g));
++        this.count = data.length || 0;
+         this._selectDomain(this.isDomainSelected);
+     }
+ 
+diff --git a/addons/web/static/src/model/relational_model/dynamic_record_list.js b/addons/web/static/src/model/relational_model/dynamic_record_list.js
+index 8ce7dc0b2537..1f23c0c92d39 100644
+--- a/addons/web/static/src/model/relational_model/dynamic_record_list.js
++++ b/addons/web/static/src/model/relational_model/dynamic_record_list.js
+@@ -18,7 +18,7 @@ export class DynamicRecordList extends DynamicList {
+ 
+     _setData(data) {
+         /** @type {RelationalRecord[]} */
+-        this.records = data.records.map((r) => this._createRecordDatapoint(r));
++        this.records = (data.records || []).map((r) => this._createRecordDatapoint(r));
+         this._updateCount(data);
+         this._selectDomain(this.isDomainSelected);
+     }
+@@ -169,7 +169,7 @@ export class DynamicRecordList extends DynamicList {
+     }
+ 
+     _updateCount(data) {
+-        const length = data.length;
++        const length = data.length || 0;
+         if (length >= this.config.countLimit + 1) {
+             this.hasLimitedCount = true;
+             this.count = this.config.countLimit;
